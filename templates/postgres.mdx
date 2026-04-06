@@ -1,0 +1,110 @@
+---
+title: "Python 3 & PostgreSQL"
+description: "Develop applications with Python 3 and PostgreSQL. Includes a Python application container and PostgreSQL server."
+---
+
+The Python 3 & PostgreSQL template sets up a Python development environment with a PostgreSQL database running as a sidecar service. The app and database containers share a network using Docker Compose, so you can reach PostgreSQL at `localhost:5432` from your application code.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/postgres:latest
+```
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="3.14-trixie">
+  The Python base image variant to use for the app container. Use `-trixie`, `-bookworm`, or `-bullseye` variants when running on `arm64` / Apple Silicon.
+
+  Available values: `3.14-trixie`, `3.13-trixie`, `3.12-trixie`, `3.11-trixie`, `3.10-trixie`, `3.14-bookworm`, `3.13-bookworm`, `3.12-bookworm`, `3.11-bookworm`, `3.10-bookworm`
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Python 3 & PostgreSQL",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}"
+}
+```
+
+## Docker Compose configuration
+
+```yaml
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    volumes:
+      - ../..:/workspaces:cached
+
+    command: sleep infinity
+
+    # Runs app on the same network as the database container
+    network_mode: service:db
+
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: postgres
+
+volumes:
+  postgres-data:
+```
+
+The `app` service runs on the same network as `db` using `network_mode: service:db`. This means your application code connects to PostgreSQL at `localhost:5432` rather than a service hostname.
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/postgres \
+  --workspace-folder .
+```
+
+Select a Python version when prompted, or pass it directly:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/postgres \
+  --workspace-folder . \
+  --template-args '{"imageVariant":"3.13-bookworm"}'
+```
+
+## What's included
+
+- Python dev container image built from `mcr.microsoft.com/devcontainers/python`
+- PostgreSQL server (`postgres:latest`) running as a sidecar service
+- Persistent `postgres-data` volume for database files
+- Docker Compose orchestration
+
+## Connecting to PostgreSQL
+
+Use the following default connection details from your application:
+
+| Setting | Value |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| User | `postgres` |
+| Password | `postgres` |
+| Database | `postgres` |
+
+To expose the PostgreSQL port to your local machine, add `"forwardPorts": [5432]` to `devcontainer.json`.
+
+<Note>
+  This template uses Python as the application language. If you are building with a different language, see [Go with PostgreSQL](/templates/go-postgres) or [JavaScript/Node.js with databases](/templates/javascript-with-databases) for alternatives. For a broader view of Python + database options, see [Python with databases](/templates/python-with-databases).
+</Note>

@@ -1,0 +1,59 @@
+---
+title: "Python 3"
+description: "Develop Python 3 applications."
+---
+
+This template gives you a ready-to-use Python 3 development environment with the selected Python version pre-installed.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/python:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="3.14-trixie">
+  The Python version and Debian base to use. Valid values:
+
+  - `3-trixie`
+  - `3.14-trixie`
+  - `3.13-trixie`
+  - `3.12-trixie`
+  - `3.11-trixie`
+  - `3.10-trixie`
+  - `3-bookworm`
+  - `3.14-bookworm`
+  - `3.13-bookworm`
+  - `3.12-bookworm`
+  - `3.11-bookworm`
+  - `3.10-bookworm`
+
+  <Note>
+    On arm64/Apple Silicon machines, use a `-trixie` or `-bookworm` variant. The default `trixie` variants are optimized for amd64.
+  </Note>
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Python 3",
+  "image": "mcr.microsoft.com/devcontainers/python:3-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/python:latest \
+  --template-args '{"imageVariant": "3.13-bookworm"}'
+```
+
+## What's included
+
+- Python 3 runtime (version determined by `imageVariant`)
+- `pip` and `pip3` package managers
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

@@ -1,0 +1,52 @@
+---
+title: "Go"
+description: "Develop Go based applications. Includes appropriate runtime args, Go, common tools, extensions, and dependencies."
+---
+
+This template gives you a Go development environment with the Go toolchain, debugger, and common utilities pre-installed.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/go:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="1.25-trixie">
+  The Go version and Debian base to use. Valid values:
+
+  - `1-trixie`
+  - `1.25-trixie`
+  - `1.24-trixie`
+  - `1-bookworm`
+  - `1.25-bookworm`
+  - `1.24-bookworm`
+  - `1-bullseye`
+  - `1.24-bullseye`
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Go",
+  "image": "mcr.microsoft.com/devcontainers/go:2-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/go:latest \
+  --template-args '{"imageVariant": "1.24-bookworm"}'
+```
+
+## What's included
+
+- Go toolchain (version determined by `imageVariant`)
+- `gopls` language server
+- Delve debugger
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

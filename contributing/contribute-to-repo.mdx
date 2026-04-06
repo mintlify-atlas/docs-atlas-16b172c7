@@ -1,0 +1,83 @@
+---
+title: "Contribute to this repository"
+description: "How to improve existing templates in the devcontainers/templates repository."
+---
+
+The [devcontainers/templates](https://github.com/devcontainers/templates) repository accepts bug fixes and improvements to the templates it already maintains. This page explains how to make a contribution.
+
+<Note>
+  This repository does **not** accept new templates. To publish a new template, see [Create your own templates](/contributing/create-your-own).
+</Note>
+
+## Before you start
+
+Check the [issue tracker](https://github.com/devcontainers/templates/issues) to see if your change has already been reported or discussed. If you're unsure whether a change is in scope, open an issue first before writing any code.
+
+## How to contribute
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    Fork [github.com/devcontainers/templates](https://github.com/devcontainers/templates) and clone your fork locally.
+
+    ```bash
+    git clone https://github.com/<your-username>/templates.git
+    cd templates
+    ```
+  </Step>
+
+  <Step title="Find the template to modify">
+    Templates live under `src/<template-id>/`. For example, the Python template is at `src/python/`.
+
+    Each template folder contains:
+
+    ```
+    src/python/
+    ├── .devcontainer/
+    │   └── devcontainer.json
+    ├── devcontainer-template.json
+    ├── NOTES.md
+    └── README.md
+    ```
+
+    The `.github/` folder is listed in `optionalPaths` and may also be present in some templates.
+  </Step>
+
+  <Step title="Make your changes">
+    Edit `devcontainer-template.json` to update metadata, options, or version. Edit `.devcontainer/devcontainer.json` to change the container configuration itself.
+
+    Common changes include:
+    - Adding a new image variant to an option's `proposals` list
+    - Bumping the `version` field after a meaningful change
+    - Fixing a default option value
+    - Adding or removing a VS Code extension in `devcontainer.json`
+  </Step>
+
+  <Step title="Add or update the test">
+    Every template has a corresponding test script at `test/<template-id>/test.sh`. Update the test to cover your change, or add assertions if the existing test doesn't verify the affected behavior.
+
+    See [Testing templates](/contributing/testing) for details on how tests work.
+  </Step>
+
+  <Step title="Open a pull request">
+    Push your branch and open a pull request against the `main` branch of the upstream repository. CI runs the test suite automatically against any templates whose files changed.
+  </Step>
+</Steps>
+
+## Template folder structure
+
+```
+src/
+└── <template-id>/
+    ├── .devcontainer/
+    │   └── devcontainer.json        # Dev container configuration
+    ├── devcontainer-template.json   # Template metadata and options
+    ├── NOTES.md                     # Implementation notes (optional)
+    ├── README.md                    # User-facing documentation (optional)
+    └── .github/                     # Listed in optionalPaths (optional)
+```
+
+The `devcontainer-template.json` file controls the template's `id`, `version`, `name`, `description`, and user-facing `options`. The `.devcontainer/devcontainer.json` file is what gets applied to the user's project.
+
+## Filing issues
+
+If you find a bug in a template but don't have time to fix it yourself, open an issue at [github.com/devcontainers/templates/issues](https://github.com/devcontainers/templates/issues). Include the template name, what you expected to happen, and what actually happened.

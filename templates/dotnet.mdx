@@ -1,0 +1,52 @@
+---
+title: "C# (.NET)"
+description: "Develop C# and .NET based applications. Includes all needed SDKs, extensions, and dependencies."
+---
+
+This template gives you a C# and .NET development environment with the .NET SDK, runtime, and C# tooling pre-installed.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/dotnet:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="10.0-noble">
+  The .NET version and OS base to use. Valid values:
+
+  - `10.0`
+  - `9.0`
+  - `8.0`
+  - `9.0-bookworm`
+  - `8.0-bookworm`
+  - `10.0-noble`
+  - `9.0-noble`
+  - `8.0-noble`
+  - `8.0-jammy`
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "C# (.NET)",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:2-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/dotnet:latest \
+  --template-args '{"imageVariant": "8.0-bookworm"}'
+```
+
+## What's included
+
+- .NET SDK and runtime (version determined by `imageVariant`)
+- `dotnet` CLI
+- `git`, `curl`, and common build utilities
+- Non-root `vscode` user with `sudo` access

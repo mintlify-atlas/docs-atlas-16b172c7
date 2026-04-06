@@ -1,0 +1,95 @@
+---
+title: "Docker in Docker"
+description: "Run a separate Docker daemon inside your dev container, fully isolated from the host Docker instance."
+---
+
+The Docker in Docker template installs a separate Docker daemon inside your dev container. All Docker operations run inside the container and have no effect on the host's Docker instance. This isolation makes the template well-suited for CI-like workflows where you want to build or push images without touching the host.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/docker-in-docker:latest
+```
+
+## Options
+
+<ParamField path="dockerVersion" type="string" default="latest">
+  The Docker/Moby CLI version to install. Accepts `latest`, `none`, or a specific version such as `20.10`. Availability varies by OS version.
+</ParamField>
+
+<ParamField path="moby" type="boolean" default="true">
+  When `true`, installs the open-source Moby build instead of Docker CE.
+</ParamField>
+
+<ParamField path="enableNonRootDocker" type="boolean" default="true">
+  When `true`, allows the non-root container user to run Docker commands without `sudo`.
+</ParamField>
+
+<ParamField path="installZsh" type="boolean" default="true">
+  Installs Zsh inside the container.
+</ParamField>
+
+<ParamField path="upgradePackages" type="boolean" default="false">
+  Upgrades OS packages during container creation.
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Docker in Docker",
+  "image": "mcr.microsoft.com/devcontainers/base:bullseye",
+
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "${templateOption:dockerVersion}",
+      "enableNonRootDocker": "${templateOption:enableNonRootDocker}",
+      "moby": "${templateOption:moby}"
+    }
+  }
+}
+```
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/docker-in-docker \
+  --workspace-folder .
+```
+
+You can pass options directly:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/docker-in-docker \
+  --workspace-folder . \
+  --template-args '{"dockerVersion":"latest","moby":"true"}'
+```
+
+## What's included
+
+- Debian-based dev container image (`mcr.microsoft.com/devcontainers/base:bullseye`)
+- Docker daemon running inside the container (via `docker-in-docker` feature)
+- Docker CLI and Compose plugin
+- Optional Zsh shell
+
+## Docker in Docker vs Docker outside of Docker
+
+<Note>
+  **Docker in Docker** starts a new Docker daemon inside the container. Containers and images you create are isolated from the host and disappear when the dev container is removed.
+
+  **Docker outside of Docker** mounts the host's Docker socket into the container, so your dev container shares the host's Docker daemon. It is lighter weight but provides no isolation. See [Docker outside of Docker](/templates/docker-outside-of-docker) for more detail.
+</Note>
+
+Choose Docker in Docker when:
+- You want complete isolation from the host Docker daemon
+- You are running CI-style workflows that build or push images
+- You need to avoid side-effects on host containers or images
+
+Choose Docker outside of Docker when:
+- You want a lighter-weight setup
+- You need to share images or volumes with the host
+- Isolation is not a concern

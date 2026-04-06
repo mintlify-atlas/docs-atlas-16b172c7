@@ -1,0 +1,58 @@
+---
+title: "Ruby"
+description: "Develop Ruby based applications. Includes everything you need to get up and running."
+---
+
+This template gives you a Ruby development environment with the selected Ruby version and common development tools pre-installed.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/ruby:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="4-trixie">
+  The Ruby version and Debian base to use. Valid values:
+
+  - `4-trixie`
+  - `3.4-trixie`
+  - `3.3-trixie`
+  - `3.2-trixie`
+  - `4-bookworm`
+  - `3.4-bookworm`
+  - `3.3-bookworm`
+  - `3.2-bookworm`
+  - `3.4-bullseye`
+  - `3.3-bullseye`
+  - `3.2-bullseye`
+
+  <Note>
+    On arm64/Apple Silicon machines, use a `-trixie`, `-bookworm`, or `-bullseye` variant. The default `trixie` variants are optimized for amd64.
+  </Note>
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Ruby",
+  "image": "mcr.microsoft.com/devcontainers/ruby:3-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/ruby:latest \
+  --template-args '{"imageVariant": "3.3-bookworm"}'
+```
+
+## What's included
+
+- Ruby runtime (version determined by `imageVariant`)
+- `gem` package manager and Bundler
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

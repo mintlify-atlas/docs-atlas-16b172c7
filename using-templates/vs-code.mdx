@@ -1,0 +1,72 @@
+---
+title: "Visual Studio Code"
+description: "Use dev container templates in VS Code with the Dev Containers extension to spin up a fully configured development environment."
+---
+
+The Dev Containers extension lets you browse, select, and apply templates directly from the Command Palette, then reopen your project inside the resulting container — all without leaving VS Code.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed and running:
+
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or another Docker-compatible runtime)
+
+## Apply a template
+
+<Steps>
+  <Step title="Open your project folder">
+    Open the folder you want to containerize in VS Code. This can be an existing project or an empty directory.
+  </Step>
+  <Step title="Open the Command Palette">
+    Press `Ctrl+Shift+P` on Windows/Linux or `Cmd+Shift+P` on macOS to open the Command Palette.
+  </Step>
+  <Step title="Run the add configuration command">
+    Type and select **Dev Containers: Add Dev Container Configuration Files**. The extension will prompt you to choose a template source.
+  </Step>
+  <Step title="Browse and select a template">
+    Browse or search the list of available templates. Select the one you want — for example, **Python 3**.
+  </Step>
+  <Step title="Configure template options">
+    If the template exposes options, VS Code prompts you to choose values. For the Python 3 template, you select the Python version (for example, `3.13-trixie`).
+  </Step>
+  <Step title="Review the generated configuration">
+    VS Code writes a `.devcontainer/devcontainer.json` file to your project. For the Python 3 template, it looks like this:
+
+    ```json .devcontainer/devcontainer.json
+    {
+      "name": "Python 3",
+      "image": "mcr.microsoft.com/devcontainers/python:3-3.13-trixie",
+
+      // Features to add to the dev container. More info: https://containers.dev/features.
+      // "features": {},
+
+      // Use 'forwardPorts' to make a list of ports inside the container available locally.
+      // "forwardPorts": [],
+
+      // Use 'postCreateCommand' to run commands after the container is created.
+      // "postCreateCommand": "pip3 install --user -r requirements.txt",
+
+      // Configure tool-specific properties.
+      // "customizations": {},
+
+      // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+      // "remoteUser": "root"
+    }
+    ```
+  </Step>
+  <Step title="Reopen in the container">
+    When VS Code shows the **Reopen in Container** notification in the bottom-right corner, click it. Alternatively, open the Command Palette and run **Dev Containers: Reopen in Container**.
+
+    VS Code builds the container image and reopens your workspace inside it.
+  </Step>
+</Steps>
+
+<Info>
+  After picking a template, the extension also lets you add [Dev Container Features](https://containers.dev/features) — pre-built layers that install tools like Git, Node.js, or the Azure CLI on top of your base image. Look for the **Add Features** prompt in the same wizard flow.
+</Info>
+
+<Tip>
+  The Dev Containers extension adds a remote indicator to the VS Code status bar (bottom-left). Click it at any time to access commands like **Reopen in Container**, **Rebuild Container**, or **Open Folder in Container** without opening the Command Palette.
+</Tip>

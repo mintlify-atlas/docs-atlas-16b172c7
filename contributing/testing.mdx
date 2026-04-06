@@ -1,0 +1,103 @@
+---
+title: "Testing templates"
+description: "How the test suite for dev container templates works and how to run tests locally."
+---
+
+Every template in this repository has a corresponding smoke test that verifies the resulting container is configured correctly. Tests run automatically in CI on every pull request, but you can also run them locally before opening a PR.
+
+## Test structure
+
+Tests mirror the `src/` directory structure under `test/`:
+
+```
+test/
+├── python/
+│   └── test.sh
+├── go/
+│   └── test.sh
+├── java/
+│   └── test.sh
+└── test-utils/
+    └── test-utils.sh   # Shared helper functions
+```
+
+Each `test/<template-id>/test.sh` script is copied into the built container and executed with `devcontainer exec`. A test passes when the script exits with code `0`.
+
+## How CI runs tests
+
+The `test-pr.yaml` workflow detects which templates changed in a pull request using path filters, then runs a job for each changed template. The steps are:
+
+1. **Detect changes** — identify which template folders were modified.
+2. **Configure options** — substitute `${templateOption:<name>}` placeholders in the template source with each option's `default` value.
+3. **Build the container** — run `devcontainer up` against the configured template source.
+4. **Stub VS Code extensions** — create the expected extension directories so `checkExtension` assertions work without a real VS Code Server.
+5. **Run the test script** — execute `test.sh` inside the running container via `devcontainer exec`.
+6. **Clean up** — remove the container.
+
+<Note>
+  CI only tests templates that have changed files. If you modify `src/python/`, only the Python test runs.
+</Note>
+
+## Real example: Python test
+
+Here is the complete `test/python/test.sh`:
+
+```bash test/python/test.sh
+#!/bin/bash
+cd $(dirname "$0")
+
+source test-utils.sh vscode
+
+checkCommon
+check "python" python --version
+
+# Report result
+reportResults
+```
+
+This test:
+1. Sources the shared `test-utils.sh` helpers, setting the expected non-root user to `vscode`.
+2. Calls `checkCommon` to verify that standard OS packages, the non-root user, locale, sudo, zsh, oh-my-zsh, and the VS Code server stub are all present.
+3. Calls `check "python" python --version` to assert that the `python` binary is on `PATH` and exits successfully.
+4. Calls `reportResults` to print a summary and exit with a non-zero code if any check failed.
+
+## test-utils.sh helpers
+
+The shared `test/test-utils/test-utils.sh` script is copied alongside `test.sh` when CI builds the container. It provides the following functions:
+
+| Function | Description |
+|---|---|
+| `check <label> <command...>` | Runs a command and records pass or fail. |
+| `checkMultiple <label> <min-passed> <expr...>` | Passes if at least `<min-passed>` expressions succeed. |
+| `checkOSPackages <label> <pkg...>` | Verifies Debian packages are installed with `dpkg-query`. |
+| `checkCommon` | Runs a standard suite of checks for common packages, the non-root user, locale, sudo, zsh, oh-my-zsh, and the VS Code server directory. |
+| `checkExtension <ext-id> [timeout]` | Checks that a VS Code extension directory exists. Retries for up to `timeout` seconds (default 10). |
+| `reportResults` | Prints a summary of failed checks and exits with code `1` if any failed. |
+
+Use `check` for simple command assertions and `checkCommon` to verify the standard container baseline without repeating the same checks in every test.
+
+## Writing a test
+
+A minimal `test.sh` for a new or modified template looks like this:
+
+```bash test/<template-id>/test.sh
+#!/bin/bash
+cd $(dirname "$0")
+
+source test-utils.sh vscode
+
+# Verify the standard container baseline
+checkCommon
+
+# Verify the runtime or tool the template installs
+check "<tool-name>" <tool> --version
+
+# Print results and exit
+reportResults
+```
+
+Add one `check` call for each tool or condition the template is responsible for providing. Keep assertions focused — test what the template installs, not what the base image already provides.
+
+<Tip>
+  Run `devcontainer up --workspace-folder src/<template-id>/` locally to build the container, then use `devcontainer exec` to run commands inside it and verify your assertions before committing.
+</Tip>

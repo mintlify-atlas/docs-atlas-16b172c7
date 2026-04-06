@@ -1,0 +1,57 @@
+---
+title: "Node.js & JavaScript"
+description: "Develop Node.js based applications. Includes Node.js, eslint, nvm, and yarn."
+---
+
+This template gives you a Node.js development environment with nvm for version management, yarn, and eslint pre-configured.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/javascript-node:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="24-trixie">
+  The Node.js version and Debian base to use. Valid values:
+
+  - `24-trixie`
+  - `22-trixie`
+  - `20-trixie`
+  - `24-bookworm`
+  - `22-bookworm`
+  - `20-bookworm`
+  - `24-bullseye`
+  - `22-bullseye`
+  - `20-bullseye`
+
+  <Note>
+    On arm64/Apple Silicon machines, use a `-trixie`, `-bookworm`, or `-bullseye` variant. The default `trixie` variants are optimized for amd64.
+  </Note>
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Node.js",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:4-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/javascript-node:latest \
+  --template-args '{"imageVariant": "22-bookworm"}'
+```
+
+## What's included
+
+- Node.js (version determined by `imageVariant`) managed via nvm
+- npm and yarn package managers
+- eslint for linting
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

@@ -1,0 +1,55 @@
+---
+title: "Rust"
+description: "Develop Rust based applications. Includes appropriate runtime args and everything you need to get up and running."
+---
+
+This template gives you a Rust development environment with the Rust toolchain installed via rustup on your chosen Debian base.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/rust:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="trixie">
+  The Debian OS version to use as the base. Valid values:
+
+  - `trixie`
+  - `bookworm`
+  - `bullseye`
+
+  <Note>
+    On arm64/Apple Silicon machines, use `trixie`, `bookworm`, or `bullseye`. All three variants support arm64.
+  </Note>
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Rust",
+  "image": "mcr.microsoft.com/devcontainers/rust:2-1-${templateOption:imageVariant}"
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/rust:latest \
+  --template-args '{"imageVariant": "bookworm"}'
+```
+
+<Tip>
+  To persist the Cargo package cache across container rebuilds, add a named Docker volume mount targeting `/usr/local/cargo` in your `devcontainer.json`.
+</Tip>
+
+## What's included
+
+- Rust toolchain installed via rustup (stable channel)
+- `cargo`, `rustc`, and `rustfmt`
+- `clippy` for linting
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

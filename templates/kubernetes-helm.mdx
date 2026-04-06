@@ -1,0 +1,101 @@
+---
+title: "Kubernetes with Helm"
+description: "Access a local or remote Kubernetes cluster from inside a dev container using your local kubeconfig. Includes kubectl, Helm, and the Docker CLI."
+---
+
+The Kubernetes with Helm template connects your dev container to a Kubernetes cluster using the kubeconfig on your host machine. The template mounts your local `~/.kube` directory into the container and keeps it synchronized, so any credential or context changes you make on the host are reflected inside the container automatically.
+
+This approach works with any cluster your local machine can reach: a cloud-managed cluster (EKS, GKE, AKS), a locally-run cluster (Docker Desktop, Rancher Desktop), or a minikube instance.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/kubernetes-helm:latest
+```
+
+## Options
+
+This template has no configurable options. kubectl, Helm, and the Docker CLI are installed at their latest stable versions.
+
+## devcontainer.json
+
+```json
+{
+  "name": "Kubernetes - Local Configuration",
+  "image": "mcr.microsoft.com/devcontainers/base:bullseye",
+
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "enableNonRootDocker": "true",
+      "moby": "true"
+    },
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "latest",
+      "helm": "latest",
+      "minikube": "none"
+    },
+    "./local-features/copy-kube-config": {}
+  },
+
+  "remoteEnv": {
+    "SYNC_LOCALHOST_KUBECONFIG": "true"
+  },
+
+  "initializeCommand": "cd .devcontainer && bash ensure-mount-sources",
+  "mounts": [
+    {
+      "source": "${env:HOME}${env:USERPROFILE}/.kube",
+      "target": "/usr/local/share/kube-localhost",
+      "type": "bind"
+    },
+    {
+      "source": "${env:HOME}${env:USERPROFILE}/.minikube",
+      "target": "/usr/local/share/minikube-localhost",
+      "type": "bind"
+    }
+  ]
+}
+```
+
+The `SYNC_LOCALHOST_KUBECONFIG` environment variable triggers the included `copy-kube-config` local feature to copy and update kubeconfig and certificate files from the mounted `kube-localhost` folder each time the container starts.
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/kubernetes-helm \
+  --workspace-folder .
+```
+
+After the container starts, verify your cluster connection:
+
+```bash
+kubectl cluster-info
+helm version
+```
+
+## What's included
+
+- Debian-based dev container image (`mcr.microsoft.com/devcontainers/base:bullseye`)
+- `kubectl` — Kubernetes command-line tool
+- `helm` — Kubernetes package manager
+- Docker CLI (via `docker-outside-of-docker` feature)
+- `copy-kube-config` local feature — synchronizes kubeconfig from host on container start
+- Bind mounts for `~/.kube` and `~/.minikube` from the host
+
+## Minikube-in-Docker variant
+
+If you want a self-contained local cluster inside the container rather than connecting to an external cluster, use the Minikube-in-Docker template instead. It embeds a full minikube instance within the dev container using Docker in Docker.
+
+Template ID: `ghcr.io/devcontainers/templates/kubernetes-helm-minikube:latest`
+
+What's included in the minikube variant:
+- Everything in the standard Kubernetes with Helm template
+- `minikube` — runs a local Kubernetes cluster inside the container
+- Docker daemon (runs via Docker in Docker to support minikube)
+
+<Tip>
+  Use the standard **Kubernetes with Helm** template when you want to work with an existing cluster. Use **Kubernetes - Minikube-in-Docker** when you want a fully self-contained environment with no external cluster dependency.
+</Tip>

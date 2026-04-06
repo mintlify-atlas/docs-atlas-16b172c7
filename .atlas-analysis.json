@@ -1,0 +1,108 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "Dev Container Templates",
+  "projectDescription": "A curated collection of Dev Container Templates maintained by the Dev Container spec team, enabling developers to quickly spin up containerized development environments for popular languages and frameworks.",
+  "theme": "aspen",
+  "primaryColor": "#0490ef",
+  "lightColor": "#0c5c8c",
+  "darkColor": "#1c1d1e",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-it-works"
+            ]
+          },
+          {
+            "group": "Using Templates",
+            "pages": [
+              "using-templates/vs-code",
+              "using-templates/github-codespaces",
+              "using-templates/devcontainer-cli"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/create-your-own",
+              "contributing/contribute-to-repo",
+              "contributing/testing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Template Reference",
+        "groups": [
+          {
+            "group": "Language Templates",
+            "pages": [
+              "templates/python",
+              "templates/javascript-node",
+              "templates/typescript-node",
+              "templates/go",
+              "templates/java",
+              "templates/rust",
+              "templates/cpp",
+              "templates/dotnet",
+              "templates/ruby",
+              "templates/php"
+            ]
+          },
+          {
+            "group": "Infrastructure Templates",
+            "pages": [
+              "templates/docker-in-docker",
+              "templates/docker-outside-of-docker",
+              "templates/kubernetes-helm",
+              "templates/universal"
+            ]
+          },
+          {
+            "group": "Database Templates",
+            "pages": [
+              "templates/postgres",
+              "templates/go-postgres",
+              "templates/python-with-databases",
+              "templates/javascript-with-databases"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "40+ pre-built templates for popular languages and frameworks",
+    "Configurable options (language versions, toolchain variants) per template",
+    "OCI registry distribution via ghcr.io for easy consumption",
+    "VS Code and GitHub Codespaces integration",
+    "Support for Docker-in-Docker and Kubernetes workflows",
+    "Multi-database templates (PostgreSQL, MariaDB, MongoDB, MSSQL)",
+    "Community contribution support via template-starter repository",
+    "Automated CI testing for every template"
+  ],
+  "publicApiSurface": [
+    "ghcr.io/devcontainers/templates/python:latest",
+    "ghcr.io/devcontainers/templates/javascript-node:latest",
+    "ghcr.io/devcontainers/templates/typescript-node:latest",
+    "ghcr.io/devcontainers/templates/go:latest",
+    "ghcr.io/devcontainers/templates/java:latest",
+    "ghcr.io/devcontainers/templates/rust:latest",
+    "ghcr.io/devcontainers/templates/cpp:latest",
+    "ghcr.io/devcontainers/templates/dotnet:latest",
+    "ghcr.io/devcontainers/templates/ruby:latest",
+    "ghcr.io/devcontainers/templates/php:latest",
+    "ghcr.io/devcontainers/templates/docker-in-docker:latest",
+    "ghcr.io/devcontainers/templates/docker-outside-of-docker:latest",
+    "ghcr.io/devcontainers/templates/kubernetes-helm:latest",
+    "ghcr.io/devcontainers/templates/universal:latest",
+    "ghcr.io/devcontainers/templates/postgres:latest",
+    "devcontainer templates apply --template-id --workspace-folder --template-args --features"
+  ]
+}

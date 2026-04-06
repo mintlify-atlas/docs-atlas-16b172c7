@@ -1,0 +1,134 @@
+---
+title: "How it works"
+description: "Understand the structure of Dev Container Templates, how options are resolved, and how templates are distributed and consumed."
+---
+
+## Template structure
+
+Each template lives in its own subfolder under `src/` in the templates repository. A valid template folder contains at least two files:
+
+```
+src/python/
+├── devcontainer-template.json   # Template descriptor (metadata + options)
+└── .devcontainer/
+    └── devcontainer.json        # The actual dev container configuration
+```
+
+The `devcontainer-template.json` file describes the template to supporting tools — it provides the name, version, available options, and supported platforms. The `.devcontainer/devcontainer.json` is the configuration that gets written into a user's project when they apply the template.
+
+## The template descriptor
+
+`devcontainer-template.json` defines the schema that supporting tools read to present options to the user. Here are the key fields:
+
+| Field | Description |
+|---|---|
+| `id` | Unique identifier used in the OCI registry path |
+| `version` | Semantic version of the template |
+| `name` | Human-readable display name |
+| `description` | Short description shown in tool UIs |
+| `options` | Map of configurable options with types, proposals, and defaults |
+| `platforms` | Languages or runtimes the template targets |
+
+Here is the full descriptor for the Python template:
+
+```json devcontainer-template.json
+{
+    "id": "python",
+    "version": "6.0.0",
+    "name": "Python 3",
+    "description": "Develop Python 3 applications.",
+    "options": {
+        "imageVariant": {
+            "type": "string",
+            "description": "Python version (use -trixie, or -bookworm variants on local arm64/Apple Silicon):",
+            "proposals": [
+                "3-trixie",
+                "3.14-trixie",
+                "3.13-trixie",
+                "3.12-trixie",
+                "3.11-trixie",
+                "3.10-trixie",
+                "3-bookworm",
+                "3.14-bookworm",
+                "3.13-bookworm",
+                "3.12-bookworm",
+                "3.11-bookworm",
+                "3.10-bookworm"
+            ],
+            "default": "3.14-trixie"
+        }
+    },
+    "platforms": ["Python"]
+}
+```
+
+## The options system
+
+Options allow a single template to cover multiple configurations without duplicating files. When a supporting tool applies a template, it replaces `${templateOption:<name>}` placeholders in `devcontainer.json` with the values the user selected.
+
+In the Python template, the `imageVariant` option controls which image tag is used:
+
+```json .devcontainer/devcontainer.json
+{
+    "name": "Python 3",
+    "image": "mcr.microsoft.com/devcontainers/python:3-${templateOption:imageVariant}"
+}
+```
+
+If a user picks `3.12-bookworm`, the tool writes `mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` into their project's `devcontainer.json`. The `proposals` list populates the dropdown in VS Code and GitHub Codespaces; the `default` value is used when applying a template non-interactively.
+
+## OCI distribution
+
+Templates are packaged and published as OCI artifacts to the GitHub Container Registry:
+
+```
+ghcr.io/devcontainers/templates/<id>:<version>
+```
+
+For example, the Python template is available at:
+
+```
+ghcr.io/devcontainers/templates/python:latest
+```
+
+Any tool that implements the Dev Container Specification can pull templates from this registry. You can also publish your own template collection to any OCI-compatible registry by following the [distribution spec](https://containers.dev/implementors/templates-distribution/#distribution).
+
+## How supporting tools consume templates
+
+When you run **Dev Containers: Add Dev Container Configuration Files** in VS Code or configure a Codespace, the tool:
+
+1. Fetches the `devcontainer-template.json` descriptor from the OCI registry.
+2. Presents the template name, description, and options (such as `imageVariant`) to you in a UI.
+3. Substitutes your selections into the `${templateOption:*}` placeholders in `devcontainer.json`.
+4. Writes the resolved `devcontainer.json` into your project's `.devcontainer/` folder.
+5. Builds and starts the container using the configuration.
+
+The Dev Container CLI follows the same process but accepts options as JSON on the command line, making it suitable for scripted and CI workflows.
+
+## Template devcontainer.json examples
+
+Here is how different templates define their base image using the same `imageVariant` pattern:
+
+<CodeGroup>
+
+```json Python (.devcontainer/devcontainer.json)
+{
+    "name": "Python 3",
+    "image": "mcr.microsoft.com/devcontainers/python:3-${templateOption:imageVariant}"
+}
+```
+
+```json Go (.devcontainer/devcontainer.json)
+{
+    "name": "Go",
+    "image": "mcr.microsoft.com/devcontainers/go:2-${templateOption:imageVariant}"
+}
+```
+
+</CodeGroup>
+
+Both templates use the same placeholder mechanism. The registry path and image name differ per template, but the option substitution works the same way across all 40+ templates in the collection.
+
+<Info>
+  For the full `devcontainer.json` schema reference, see the [Dev Container Specification](https://containers.dev/implementors/json_reference/).
+</Info>

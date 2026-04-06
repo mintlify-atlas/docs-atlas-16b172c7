@@ -1,0 +1,38 @@
+---
+title: "Introduction"
+description: "Learn what Dev Container Templates are and why they make onboarding to any project faster and more consistent."
+---
+
+A **development container** is a Docker container configured as a full-featured development environment. Instead of installing runtimes, tools, and extensions locally, you define everything your project needs in a `devcontainer.json` file. A supporting tool — VS Code, GitHub Codespaces, or the Dev Container CLI — reads that file and builds the container for you.
+
+**Dev Container Templates** are pre-built starting points. Each template is a self-contained folder with a `devcontainer.json` and a `devcontainer-template.json` descriptor. You apply a template to your project, optionally customize its options, and a supporting tool sets up the container automatically.
+
+<Note>
+  Templates follow the [Dev Container Specification](https://containers.dev), an open standard maintained by the community. Any tool that implements the spec can consume these templates.
+</Note>
+
+## Key features
+
+- **40+ templates** covering major languages and frameworks: Python, Node.js, Go, Java, Rust, C++, .NET, Ruby, PHP, and more.
+- **Configurable options** — each template exposes options such as language version, so you can select exactly what your project needs without editing JSON by hand.
+- **OCI distribution** — templates are published to `ghcr.io/devcontainers/templates` and follow the standard OCI artifact format, so any compliant registry or tool can pull them.
+- **VS Code and GitHub Codespaces integration** — apply templates directly from the command palette in VS Code or when setting up a Codespace for a repository.
+- **Dev Container CLI support** — automate template application in CI pipelines or scripted setup workflows using the `@devcontainers/cli` package.
+- **Community contributions** — the specification defines a distribution pattern so teams and individuals can publish their own template collections to any OCI registry.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Apply your first template in under two minutes.
+  </Card>
+  <Card title="VS Code" icon="window" href="/using-templates/vs-code">
+    Use templates directly from Visual Studio Code.
+  </Card>
+  <Card title="GitHub Codespaces" icon="github" href="/using-templates/github-codespaces">
+    Launch cloud dev environments with a single click.
+  </Card>
+  <Card title="Dev Container CLI" icon="rectangle-terminal" href="/using-templates/devcontainer-cli">
+    Apply templates from the command line or in CI.
+  </Card>
+</CardGroup>

@@ -1,0 +1,91 @@
+---
+title: "Dev Container CLI"
+description: "Apply dev container templates programmatically using the @devcontainers/cli — useful for scripting, CI, and editor-agnostic workflows."
+---
+
+The `@devcontainers/cli` package lets you apply templates from the command line without requiring VS Code or any other GUI tool. This makes it well-suited for scripting environment setup, integrating with CI pipelines, or working in editors that don't have built-in template support.
+
+## Installation
+
+Install the CLI globally with npm:
+
+```bash
+npm install -g @devcontainers/cli
+```
+
+## The `templates apply` command
+
+Use `devcontainer templates apply` to apply a template to a project folder. The template is pulled from an OCI-compatible registry (such as the GitHub Container Registry).
+
+```
+devcontainer templates apply
+
+Apply a template to the project
+
+Options:
+      --help              Show help                                                                            [boolean]
+      --version           Show version number                                                                  [boolean]
+  -w, --workspace-folder  Target workspace folder to apply Template                   [string] [required] [default: "."]
+  -t, --template-id       Reference to a Template in a supported OCI registry                        [string] [required]
+  -a, --template-args     Arguments to replace within the provided Template, provided as JSON   [string] [default: "{}"]
+  -f, --features          Features to add to the provided Template, provided as JSON.           [string] [default: "[]"]
+      --log-level         Log level.                               [choices: "info", "debug", "trace"] [default: "info"]
+      --tmp-dir           Directory to use for temporary files. If not provided, the system default will be inferred.
+                                                                                                                [string]
+```
+
+### Flag reference
+
+<ParamField path="-w, --workspace-folder" type="string" required default=".">
+  Path to the target workspace folder where the template will be applied. Defaults to the current directory.
+</ParamField>
+
+<ParamField path="-t, --template-id" type="string" required>
+  Reference to a template in a supported OCI registry. For example: `ghcr.io/devcontainers/templates/python:latest`.
+</ParamField>
+
+<ParamField path="-a, --template-args" type="string" default="{}">
+  Template option values provided as a JSON string. Keys correspond to the option names defined in the template's `devcontainer-template.json`.
+</ParamField>
+
+<ParamField path="-f, --features" type="string" default="[]">
+  Dev Container Features to add on top of the template, provided as a JSON array. Each entry specifies a Feature `id` and optional `options`.
+</ParamField>
+
+<ParamField path="--log-level" type="string" default="info">
+  Controls log verbosity. Accepted values: `info`, `debug`, `trace`.
+</ParamField>
+
+<ParamField path="--tmp-dir" type="string">
+  Directory to use for temporary files during the apply operation. If omitted, the system default is used.
+</ParamField>
+
+## Examples
+
+### Apply the C++ template with a Feature
+
+This example applies the C++ template targeting Debian 12, and adds the Azure CLI Feature on top:
+
+```bash
+devcontainer templates apply --workspace-folder . \
+    --template-id ghcr.io/devcontainers/templates/cpp:latest \
+    --template-args '{ "imageVariant": "debian12" }' \
+    --features '[{ "id": "ghcr.io/devcontainers/features/azure-cli:1", "options": { "version" : "1" } }]'
+```
+
+### Apply the Python template
+
+This example applies the Python 3 template and selects Python 3.13 on Debian Trixie:
+
+```bash
+devcontainer templates apply \
+    --workspace-folder . \
+    --template-id ghcr.io/devcontainers/templates/python:latest \
+    --template-args '{ "imageVariant": "3.13-trixie" }'
+```
+
+After running either command, a `.devcontainer/devcontainer.json` file is written to the workspace folder. You can then open the folder in VS Code or GitHub Codespaces to build and start the container.
+
+<Tip>
+  If the command fails or produces unexpected output, add `--log-level debug` to see detailed information about each step — including which registry the template is pulled from and how template arguments are resolved.
+</Tip>

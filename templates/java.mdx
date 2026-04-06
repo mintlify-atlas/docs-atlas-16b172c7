@@ -1,0 +1,77 @@
+---
+title: "Java"
+description: "Develop Java applications. Includes the JDK and Java extensions."
+---
+
+This template gives you a Java development environment with the JDK and optional build tool installation for Maven or Gradle.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/java:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="25-trixie">
+  The Java version and Debian base to use. Valid values:
+
+  - `25-trixie`
+  - `21-trixie`
+  - `17-trixie`
+  - `11-trixie`
+  - `8-trixie`
+  - `25-bookworm`
+  - `21-bookworm`
+  - `17-bookworm`
+  - `11-bookworm`
+  - `8-bookworm`
+
+  <Note>
+    On arm64/Apple Silicon machines, use a `-trixie` or `-bookworm` variant. The default `trixie` variants are optimized for amd64.
+  </Note>
+</ParamField>
+
+<ParamField path="installMaven" type="boolean" default="false">
+  Install Maven, a dependency management and build tool for Java projects.
+</ParamField>
+
+<ParamField path="installGradle" type="boolean" default="false">
+  Install Gradle, a build automation tool for multi-language software development.
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Java",
+  "image": "mcr.microsoft.com/devcontainers/java:3-${templateOption:imageVariant}",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": "${templateOption:installMaven}",
+      "installGradle": "${templateOption:installGradle}"
+    }
+  }
+}
+```
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/java:latest \
+  --template-args '{"imageVariant": "21-bookworm", "installMaven": "true"}'
+```
+
+<Tip>
+  Set `installMaven` or `installGradle` to `true` depending on your project's build system. You don't need both.
+</Tip>
+
+## What's included
+
+- JDK (version determined by `imageVariant`)
+- Maven (optional, via `installMaven`)
+- Gradle (optional, via `installGradle`)
+- `git`, `curl`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

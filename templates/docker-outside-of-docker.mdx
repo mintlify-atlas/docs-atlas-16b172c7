@@ -1,0 +1,97 @@
+---
+title: "Docker outside of Docker"
+description: "Mount the host Docker socket into your dev container to access the host's Docker daemon without running a separate daemon inside the container."
+---
+
+The Docker outside of Docker template mounts the host's Docker socket (`/var/run/docker.sock`) into the dev container. Your container uses the host's existing Docker daemon rather than starting its own. This is lighter weight than [Docker in Docker](/templates/docker-in-docker) because there is no second daemon process, but it means any images or containers you create are visible on the host.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/docker-outside-of-docker:latest
+```
+
+## Options
+
+<ParamField path="dockerVersion" type="string" default="latest">
+  The Docker/Moby CLI version to install inside the container. Accepts `latest`, `none`, or a specific version such as `20.10`. Availability varies by OS version.
+</ParamField>
+
+<ParamField path="moby" type="boolean" default="true">
+  When `true`, installs the open-source Moby build instead of Docker CE.
+</ParamField>
+
+<ParamField path="enableNonRootDocker" type="boolean" default="true">
+  When `true`, allows the non-root container user to run Docker commands without `sudo`.
+</ParamField>
+
+<ParamField path="installZsh" type="boolean" default="true">
+  Installs Zsh inside the container.
+</ParamField>
+
+<ParamField path="upgradePackages" type="boolean" default="false">
+  Upgrades OS packages during container creation.
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Docker outside of Docker",
+  "image": "mcr.microsoft.com/devcontainers/base:bullseye",
+
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "version": "${templateOption:dockerVersion}",
+      "enableNonRootDocker": "${templateOption:enableNonRootDocker}",
+      "moby": "${templateOption:moby}"
+    }
+  },
+
+  "remoteEnv": {
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+  }
+}
+```
+
+The `LOCAL_WORKSPACE_FOLDER` environment variable is set automatically so you can pass your local workspace path when bind-mounting source code into new containers you start from inside the dev container.
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/docker-outside-of-docker \
+  --workspace-folder .
+```
+
+## What's included
+
+- Debian-based dev container image (`mcr.microsoft.com/devcontainers/base:bullseye`)
+- Docker CLI connected to the host daemon (via `docker-outside-of-docker` feature)
+- Docker Compose plugin
+- Optional Zsh shell
+
+## Security considerations
+
+<Warning>
+  Mounting the Docker socket gives the container full control over the host's Docker daemon, including access to all host containers, images, and volumes. Only use this template in environments where you trust the container's contents and the people who can modify it.
+</Warning>
+
+## Docker Compose variant
+
+A separate template, `docker-outside-of-docker-compose`, is available for projects that already use Docker Compose as their dev container orchestrator. It adds the same Docker socket mount and CLI setup, but the template is structured around a Compose file rather than a single container.
+
+Template ID: `ghcr.io/devcontainers/templates/docker-outside-of-docker-compose:latest`
+
+## Docker outside of Docker vs Docker in Docker
+
+| | Docker outside of Docker | Docker in Docker |
+|---|---|---|
+| Daemon | Host's daemon | Separate daemon inside container |
+| Isolation | Shares host images and containers | Fully isolated |
+| Resource overhead | Low | Higher (second daemon process) |
+| Use case | Lightweight access to Docker | CI-like builds, isolated workflows |
+
+See [Docker in Docker](/templates/docker-in-docker) for the isolated alternative.

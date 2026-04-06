@@ -1,0 +1,70 @@
+---
+title: "Default Linux Universal"
+description: "A large, multi-language Ubuntu-based container used as the default environment for GitHub Codespaces. Includes Python, Node.js, Go, Java, .NET, Ruby, PHP, C++, and more."
+---
+
+The Default Linux Universal template uses the large multi-language container image that GitHub Codespaces selects by default when a repository has no `devcontainer.json`. The image includes runtimes and toolchains for over a dozen languages, making it a good starting point for polyglot projects or for quickly spinning up an environment without knowing exactly what you need.
+
+Because the image is large (several gigabytes), it takes longer to pull than a language-specific image. If you know which language your project uses, a focused language template will give you a faster start.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/universal:latest
+```
+
+## Options
+
+This template has no configurable options. The universal image version is pinned to `5-linux`.
+
+## devcontainer.json
+
+```json
+{
+  "name": "Default Linux Universal",
+  "image": "mcr.microsoft.com/devcontainers/universal:5-linux"
+}
+```
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/universal \
+  --workspace-folder .
+```
+
+## What's included
+
+The universal image ships with runtimes and tools for all of the following platforms:
+
+| Platform | Notes |
+|---|---|
+| Python | Multiple versions via `pyenv` |
+| Node.js | Multiple versions via `nvm` |
+| JavaScript | Via Node.js |
+| TypeScript | Via Node.js toolchain |
+| Go | Latest stable release |
+| Java | Multiple versions via `SDKMAN!` |
+| C# / .NET Core | Latest stable .NET SDK |
+| C++ | `gcc`, `g++`, `cmake` |
+| PHP | Latest stable release |
+| Ruby | Latest stable release via `rvm` |
+| Conda | Miniconda for data science workflows |
+
+## When to use this template
+
+The universal template is a good fit when:
+- You are working in a GitHub Codespace and want the default environment
+- Your project spans multiple languages and needs several runtimes present at the same time
+- You want to explore the dev container ecosystem without committing to a specific language template
+
+<Tip>
+  If your project uses a single primary language, consider a focused template such as [Python](/templates/python), [Node.js](/templates/javascript-node), or [Go](/templates/go). Focused images are significantly smaller and start faster.
+</Tip>
+
+<Note>
+  The universal image is maintained by the Dev Container Spec Maintainers and is rebuilt regularly to include updated runtimes and security patches.
+</Note>

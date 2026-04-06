@@ -1,0 +1,58 @@
+---
+title: "GitHub Codespaces"
+description: "Use dev container templates with GitHub Codespaces to configure a cloud-hosted development environment for your repository."
+---
+
+GitHub Codespaces provisions a cloud-hosted development environment for your repository. When a `.devcontainer/devcontainer.json` file is present, Codespaces uses it to configure the environment automatically. You can use a dev container template as the starting point for that file.
+
+## Option 1: Add a devcontainer.json before creating a codespace
+
+The recommended approach is to commit a `.devcontainer/devcontainer.json` to your repository first, then create the codespace. This gives you a reproducible environment that every contributor gets automatically.
+
+<Steps>
+  <Step title="Generate the configuration locally">
+    In VS Code (or any editor), run **Dev Containers: Add Dev Container Configuration Files** from the Command Palette, select the template that matches your project, and configure any options. This writes `.devcontainer/devcontainer.json` to your repository.
+
+    Alternatively, use the [Dev Container CLI](/using-templates/devcontainer-cli) to apply the template from a terminal.
+  </Step>
+  <Step title="Commit and push the configuration">
+    Commit `.devcontainer/devcontainer.json` (and any other generated files) and push to your GitHub repository.
+
+    ```bash
+    git add .devcontainer
+    git commit -m "Add dev container configuration"
+    git push
+    ```
+  </Step>
+  <Step title="Create the codespace">
+    On your repository page on GitHub, click **Code** → **Codespaces** → **New codespace**. GitHub detects the `.devcontainer/devcontainer.json` and builds the environment from it.
+  </Step>
+</Steps>
+
+## Option 2: Configure the environment from the new codespace dialog
+
+If you don't have a `.devcontainer` config yet, you can select or configure one when creating a codespace.
+
+<Steps>
+  <Step title="Go to the new codespace page">
+    Navigate to [github.com/codespaces/new](https://github.com/codespaces/new) and select your repository.
+  </Step>
+  <Step title="Choose a dev container configuration">
+    Expand **Dev container configuration** and select a configuration from the list. If your repository has no configuration, Codespaces falls back to the default Universal image.
+  </Step>
+  <Step title="Create the codespace">
+    Click **Create codespace**. Codespaces provisions the environment using the selected configuration.
+  </Step>
+</Steps>
+
+<Info>
+  When no `.devcontainer` configuration exists in your repository, Codespaces uses the [Universal template](/templates/universal) as the default. The Universal template includes a broad set of languages and tools so you can start working right away, but committing an explicit configuration gives you a leaner, project-specific environment.
+</Info>
+
+## Reconfigure an existing codespace
+
+If you want to change the dev container configuration inside a running codespace, you can use the same VS Code tooling you would use locally.
+
+<Tip>
+  Open the Command Palette inside your codespace and run **Dev Containers: Add Dev Container Configuration Files** to regenerate or replace the `.devcontainer/devcontainer.json`. After saving your changes, run **Codespaces: Rebuild Container** to apply them.
+</Tip>

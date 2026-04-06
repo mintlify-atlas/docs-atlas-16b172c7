@@ -1,0 +1,183 @@
+---
+title: "Create your own templates"
+description: "Publish dev container templates to your own OCI registry using the self-authoring pattern."
+---
+
+Anyone can publish dev container templates — you don't need to contribute to the official repository. The [Dev Container Template specification](https://containers.dev/implementors/templates-distribution/#distribution) defines a self-authoring pattern that lets you host templates in any repository you control and distribute them through an OCI registry.
+
+<CardGroup cols={2}>
+  <Card title="template-starter" icon="github" href="https://github.com/devcontainers/template-starter">
+    A starter repository with the recommended folder structure and GitHub Actions workflow pre-configured.
+  </Card>
+  <Card title="devcontainers/action" icon="github" href="https://github.com/devcontainers/action">
+    The GitHub Action that publishes templates to an OCI registry on every push to `main`.
+  </Card>
+</CardGroup>
+
+## Template structure
+
+Each template lives in its own subfolder under `src/`. The folder name becomes the template's ID in the registry.
+
+```
+src/
+└── <template-id>/
+    ├── devcontainer-template.json   # Metadata and options (required)
+    ├── .devcontainer/
+    │   └── devcontainer.json        # The dev container configuration (required)
+    ├── NOTES.md                     # Implementation notes (optional)
+    └── README.md                    # User-facing documentation (optional)
+```
+
+Every template folder must contain at least `devcontainer-template.json` and `.devcontainer/devcontainer.json`.
+
+## devcontainer-template.json schema
+
+The `devcontainer-template.json` file describes the template and its configurable options.
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the template. Must match the folder name under `src/`.
+</ParamField>
+
+<ParamField path="version" type="string" required>
+  Semantic version of the template (e.g. `"6.0.0"`).
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  Human-readable name shown in supporting tools and registries.
+</ParamField>
+
+<ParamField path="description" type="string" required>
+  Short description of what the template sets up.
+</ParamField>
+
+<ParamField path="documentationURL" type="string">
+  URL to the template's documentation or source on GitHub.
+</ParamField>
+
+<ParamField path="publisher" type="string">
+  Name of the person or organization maintaining the template.
+</ParamField>
+
+<ParamField path="licenseURL" type="string">
+  URL to the license file that applies to the template.
+</ParamField>
+
+<ParamField path="options" type="object">
+  Configurable options users can set when applying the template. Each key is an option name; the value is an object with the following fields:
+
+  - `type` — `"string"` or `"boolean"`
+  - `description` — shown to the user in supporting tools
+  - `default` — the value used when no input is provided (required for CI substitution)
+  - `proposals` — list of suggested values for string options
+</ParamField>
+
+<ParamField path="platforms" type="array">
+  Target platforms the template is intended for (e.g. `["Python"]`, `["Any"]`).
+</ParamField>
+
+<ParamField path="optionalPaths" type="array">
+  Paths that may not be present in the template folder. Use glob patterns (e.g. `".github/*"`).
+</ParamField>
+
+## Real example: Python template
+
+Here is the complete `devcontainer-template.json` for the official Python 3 template:
+
+```json src/python/devcontainer-template.json
+{
+    "id": "python",
+    "version": "6.0.0",
+    "name": "Python 3",
+    "description": "Develop Python 3 applications.",
+    "documentationURL": "https://github.com/devcontainers/templates/tree/main/src/python",
+    "publisher": "Dev Container Spec Maintainers",
+    "licenseURL": "https://github.com/devcontainers/templates/blob/main/LICENSE",
+    "options": {
+        "imageVariant": {
+            "type": "string",
+            "description": "Python version (use -trixie, or -bookworm variants on local arm64/Apple Silicon):",
+            "proposals": [
+                "3-trixie",
+                "3.14-trixie",
+                "3.13-trixie",
+                "3.12-trixie",
+                "3.11-trixie",
+                "3.10-trixie",
+                "3-bookworm",
+                "3.14-bookworm",
+                "3.13-bookworm",
+                "3.12-bookworm",
+                "3.11-bookworm",
+                "3.10-bookworm"
+            ],
+            "default": "3.14-trixie"
+        }
+    },
+    "platforms": ["Python"],
+    "optionalPaths": [
+        ".github/*"
+    ]
+}
+```
+
+And the corresponding `.devcontainer/devcontainer.json` that references the option:
+
+```json src/python/.devcontainer/devcontainer.json
+{
+    "name": "Python 3",
+    "image": "mcr.microsoft.com/devcontainers/python:3-${templateOption:imageVariant}"
+}
+```
+
+## The options substitution system
+
+When a user applies your template, supporting tools replace `${templateOption:<name>}` placeholders in any file inside the template folder with the value the user chose (or the `default` if none was provided).
+
+You can use substitutions in `devcontainer.json`, `Dockerfile`, Docker Compose files, or any other text file in the template folder.
+
+```json
+// The placeholder in .devcontainer/devcontainer.json
+"image": "mcr.microsoft.com/devcontainers/python:3-${templateOption:imageVariant}"
+
+// After applying with imageVariant = "3.13-bookworm"
+"image": "mcr.microsoft.com/devcontainers/python:3-3.13-bookworm"
+```
+
+<Note>
+  Every option used as a `${templateOption:...}` placeholder **must** have a `default` value in `devcontainer-template.json`. CI tests substitute the default when building the container.
+</Note>
+
+## Publishing your templates
+
+The `devcontainers/action` GitHub Action publishes your templates to `ghcr.io/<your-org>/<repo>/<template-id>` on every push to `main`. Add the following workflow to your starter repository:
+
+```yaml .github/workflows/release.yaml
+name: Release dev container templates
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        uses: devcontainers/action@v1
+        with:
+          publish-templates: "true"
+          base-path-to-templates: "./src"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+## Making your templates discoverable
+
+Once published, you can register your templates at [containers.dev/templates](https://containers.dev/templates) so they appear in VS Code, GitHub Codespaces, and other supporting tools alongside the official templates.
+
+<Tip>
+  Use the [template-starter](https://github.com/devcontainers/template-starter) repository as a base — it includes the correct folder layout, the publish workflow, and a working test setup out of the box.
+</Tip>

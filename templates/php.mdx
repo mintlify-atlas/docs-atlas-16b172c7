@@ -1,0 +1,62 @@
+---
+title: "PHP"
+description: "Develop PHP based applications. Includes needed tools, extensions, and dependencies."
+---
+
+This template gives you a PHP development environment with common PHP extensions, Composer, and a pre-forwarded port for local web serving.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/php:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="8.5-trixie">
+  The PHP version and Debian base to use. Valid values:
+
+  - `8.5-trixie`
+  - `8.5-bookworm`
+  - `8.4-trixie`
+  - `8.4-bookworm`
+  - `8.3-trixie`
+  - `8.3-bookworm`
+  - `8.2-trixie`
+  - `8.2-bookworm`
+  - `8-bookworm`
+
+  <Note>
+    On arm64/Apple Silicon machines, use a `-trixie` or `-bookworm` variant. The default `trixie` variants are optimized for amd64.
+  </Note>
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "PHP",
+  "image": "mcr.microsoft.com/devcontainers/php:3-${templateOption:imageVariant}",
+  "forwardPorts": [8080]
+}
+```
+
+Port 8080 is forwarded by default so you can access your local PHP development server immediately after the container starts.
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/php:latest \
+  --template-args '{"imageVariant": "8.3-bookworm"}'
+```
+
+## What's included
+
+- PHP runtime (version determined by `imageVariant`)
+- Composer package manager
+- Common PHP extensions (curl, mbstring, zip, and others)
+- Apache web server
+- `git`, `curl`, and common Debian build utilities
+- Port 8080 forwarded for local web development
+- Non-root `vscode` user with `sudo` access

@@ -1,0 +1,105 @@
+---
+title: "Python with databases"
+description: "An overview of dev container templates that pair Python with a database. Covers CPython, Anaconda, and Miniconda environments with PostgreSQL."
+---
+
+Several dev container templates combine a Python environment with a database sidecar. Choose the template that matches your Python distribution and database needs.
+
+## Available templates
+
+### Python 3 & PostgreSQL
+
+The standard CPython template with a PostgreSQL sidecar. Uses Docker Compose to run the app and database containers together.
+
+**Template ID:** `ghcr.io/devcontainers/templates/postgres:latest`
+
+**Platforms:** Python
+
+**Options:**
+
+<ParamField path="imageVariant" type="string" default="3.14-trixie">
+  Python version. Available variants: `3.14-trixie`, `3.13-trixie`, `3.12-trixie`, `3.11-trixie`, `3.10-trixie`, `3.14-bookworm`, `3.13-bookworm`, `3.12-bookworm`, `3.11-bookworm`, `3.10-bookworm`
+</ParamField>
+
+See the full [PostgreSQL template reference](/templates/postgres) for devcontainer.json and Docker Compose details.
+
+---
+
+### Anaconda (Python 3) & PostgreSQL
+
+A Python environment based on Anaconda with a PostgreSQL sidecar. Installs dependencies from your `environment.yml` file and includes the Python VS Code extension.
+
+**Template ID:** `ghcr.io/devcontainers/templates/anaconda-postgres:latest`
+
+**Platforms:** Python, Anaconda
+
+This template has no configurable version options — it uses the default Anaconda image.
+
+Apply with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/anaconda-postgres \
+  --workspace-folder .
+```
+
+---
+
+### Miniconda & PostgreSQL (Python 3)
+
+A lightweight Python environment based on Miniconda with a PostgreSQL sidecar. Like the Anaconda variant, it installs dependencies from `environment.yml` and includes the Python extension.
+
+**Template ID:** `ghcr.io/devcontainers/templates/miniconda-postgres:latest`
+
+**Platforms:** Python, Anaconda, Miniconda
+
+This template has no configurable version options — it uses the default Miniconda image.
+
+Apply with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/miniconda-postgres \
+  --workspace-folder .
+```
+
+---
+
+## Choosing a template
+
+| Template | Python distribution | Database | Best for |
+|---|---|---|---|
+| `postgres` | CPython | PostgreSQL | Standard Python projects |
+| `anaconda-postgres` | Anaconda (full) | PostgreSQL | Data science, large package sets |
+| `miniconda-postgres` | Miniconda (minimal) | PostgreSQL | Data science, minimal image size |
+
+<Tip>
+  If you prefer to start with a plain Python template and add a database later, use the [Python template](/templates/python) and add the `ghcr.io/devcontainers/features/postgresql-client` feature or a Compose database service manually.
+</Tip>
+
+## Using a template
+
+All three templates follow the same workflow. Here is an example using the CPython + PostgreSQL template:
+
+<Steps>
+  <Step title="Apply the template">
+    ```bash
+    devcontainer templates apply \
+      --template-id ghcr.io/devcontainers/templates/postgres \
+      --workspace-folder .
+    ```
+  </Step>
+  <Step title="Open in VS Code">
+    Open the folder in VS Code and click **Reopen in Container** when prompted.
+  </Step>
+  <Step title="Connect to PostgreSQL">
+    From inside the container, connect with the default credentials:
+    ```
+    Host: localhost  Port: 5432  User: postgres  Password: postgres  DB: postgres
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  The Anaconda and Miniconda variants expect a `environment.yml` file at the root of your project to install Conda packages. If the file is absent, the container still starts but no Conda environment is created.
+</Note>

@@ -1,0 +1,64 @@
+---
+title: "C++"
+description: "Develop C++ applications on Linux. Includes Debian C++ build tools."
+---
+
+This template gives you a C++ development environment with Debian build tools, vcpkg, and optional CMake version control.
+
+## Template ID
+
+`ghcr.io/devcontainers/templates/cpp:latest`
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="debian13">
+  The OS version to use as the base. Valid values:
+
+  - `debian13`
+  - `debian12`
+  - `ubuntu24.04`
+  - `ubuntu22.04`
+
+  <Note>
+    All variants support arm64/Apple Silicon. Use `debian12`, `ubuntu24.04`, or `ubuntu22.04` for the most tested arm64 support.
+  </Note>
+</ParamField>
+
+<ParamField path="reinstallCmakeVersionFromSource" type="string" default="none">
+  Install a specific CMake version from source, overriding the version bundled in the base image. Valid values:
+
+  - `none` — use the CMake version included in the base image
+  - `3.21.5`
+  - `3.22.2`
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "C++",
+  "build": {
+    "dockerfile": "Dockerfile"
+  }
+}
+```
+
+This template uses a `Dockerfile` instead of a pre-built image. The Dockerfile pulls from `mcr.microsoft.com/devcontainers/cpp:2-${templateOption:imageVariant}` and conditionally reinstalls CMake based on the `reinstallCmakeVersionFromSource` option.
+
+## Usage
+
+Apply this template to your project with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/cpp:latest \
+  --template-args '{"imageVariant": "ubuntu24.04", "reinstallCmakeVersionFromSource": "none"}'
+```
+
+## What's included
+
+- GCC and G++ compilers
+- CMake (version from base image, or a specific version built from source)
+- vcpkg package manager
+- `make`, `ninja-build`, and common Debian build utilities
+- Non-root `vscode` user with `sudo` access

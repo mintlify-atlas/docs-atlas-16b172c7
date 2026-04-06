@@ -1,0 +1,118 @@
+---
+title: "Go with PostgreSQL"
+description: "Develop Go applications with a PostgreSQL sidecar container. Uses Docker Compose and an .env file for database credentials."
+---
+
+The Go with PostgreSQL template combines a Go development environment with a PostgreSQL database running as a sidecar service. Docker Compose coordinates the two containers, and both read database credentials from a shared `.env` file so your app code and the database container stay in sync.
+
+## Template ID
+
+```
+ghcr.io/devcontainers/templates/go-postgres:latest
+```
+
+## Options
+
+<ParamField path="imageVariant" type="string" default="1.25-trixie">
+  The Go base image variant to use for the app container. Use `-trixie`, `-bookworm`, or `-bullseye` variants when running on `arm64` / Apple Silicon.
+
+  Available values: `1-trixie`, `1.25-trixie`, `1.24-trixie`, `1-bookworm`, `1.25-bookworm`, `1.24-bookworm`, `1-bullseye`, `1.24-bullseye`
+</ParamField>
+
+## devcontainer.json
+
+```json
+{
+  "name": "Go & PostgreSQL",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}"
+}
+```
+
+## Docker Compose configuration
+
+```yaml
+version: '3.8'
+
+volumes:
+  postgres-data:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+
+    volumes:
+      - ../..:/workspaces:cached
+
+    command: sleep infinity
+    network_mode: service:db
+
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    env_file:
+      - .env
+```
+
+Both services load credentials from `.env`. The `app` service uses `network_mode: service:db` to share the database container's network, so your Go code connects to PostgreSQL at `localhost:5432`.
+
+## Environment file
+
+The template includes a `.devcontainer/.env` file with default credentials:
+
+```bash .devcontainer/.env
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=postgres
+POSTGRES_HOSTNAME=localhost
+```
+
+Update `.devcontainer/.env` to change the database name, user, or password. Both the `app` and `db` containers load from this file, so changes take effect on the next container rebuild.
+
+## Usage
+
+Apply the template with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/go-postgres \
+  --workspace-folder .
+```
+
+Select a Go version when prompted, or pass it directly:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/go-postgres \
+  --workspace-folder . \
+  --template-args '{"imageVariant":"1.24-bookworm"}'
+```
+
+## What's included
+
+- Go dev container image built from `mcr.microsoft.com/devcontainers/go`
+- PostgreSQL server (`postgres:latest`) running as a sidecar service
+- Shared `.env` file for database credentials
+- Persistent `postgres-data` volume for database files
+- Docker Compose orchestration
+
+## Connecting to PostgreSQL
+
+Use the following default connection details from your application:
+
+| Setting | Value |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| User | `postgres` |
+| Password | `postgres` |
+| Database | `postgres` |
+
+To expose the PostgreSQL port to your local machine, add `"forwardPorts": ["5432"]` to `devcontainer.json`.

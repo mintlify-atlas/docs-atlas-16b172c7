@@ -1,0 +1,199 @@
+---
+title: "JavaScript/Node.js with databases"
+description: "An overview of dev container templates that pair Node.js with a database. Covers PostgreSQL and MongoDB options."
+---
+
+Two dev container templates pair a Node.js environment with a database sidecar. Choose PostgreSQL for relational workloads or MongoDB for document-oriented workloads.
+
+## Available templates
+
+### Node.js & PostgreSQL
+
+A Node.js development environment with a PostgreSQL sidecar. Includes Node.js, ESLint, and Yarn in the app container, linked to a PostgreSQL database container over a shared Docker network.
+
+**Template ID:** `ghcr.io/devcontainers/templates/javascript-node-postgres:latest`
+
+**Platforms:** Node.js, JavaScript, PostgreSQL DB
+
+**Options:**
+
+<ParamField path="imageVariant" type="string" default="24-trixie">
+  Node.js version. Use `-trixie`, `-bookworm`, or `-bullseye` variants on `arm64` / Apple Silicon.
+
+  Available values: `24-trixie`, `22-trixie`, `20-trixie`, `24-bookworm`, `22-bookworm`, `20-bookworm`, `24-bullseye`, `22-bullseye`, `20-bullseye`
+</ParamField>
+
+#### devcontainer.json
+
+```json
+{
+  "name": "Node.js & PostgreSQL",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}"
+}
+```
+
+#### Docker Compose configuration
+
+```yaml
+volumes:
+  postgres-data:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    volumes:
+      - ../..:/workspaces:cached
+
+    command: sleep infinity
+
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  db:
+    image: postgres:latest
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+
+networks:
+  app-network:
+    driver: bridge
+```
+
+The `app` and `db` services share a bridge network. The app waits for PostgreSQL to pass its health check before starting. Connect to PostgreSQL from your code at host `db`, port `5432`.
+
+**Default connection details:**
+
+| Setting | Value |
+|---|---|
+| Host | `db` |
+| Port | `5432` |
+| User | `postgres` |
+| Password | `postgres` |
+| Database | `postgres` |
+
+Apply with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/javascript-node-postgres \
+  --workspace-folder .
+```
+
+---
+
+### Node.js & MongoDB
+
+A Node.js development environment with a MongoDB sidecar. Includes Node.js, ESLint, Yarn, and the MongoDB Shell (`mongosh`). The MongoDB for VS Code extension is pre-installed.
+
+**Template ID:** `ghcr.io/devcontainers/templates/javascript-node-mongo:latest`
+
+**Platforms:** Node.js, JavaScript, Mongo DB
+
+**Options:**
+
+<ParamField path="imageVariant" type="string" default="24-bookworm">
+  Node.js version. Use `-bookworm` or `-bullseye` variants on `arm64` / Apple Silicon.
+
+  Available values: `24-bookworm`, `22-bookworm`, `20-bookworm`, `24-bullseye`, `22-bullseye`, `20-bullseye`
+</ParamField>
+
+#### devcontainer.json
+
+```json
+{
+  "name": "Node.js & Mongo DB",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mongodb.mongodb-vscode"
+      ]
+    }
+  }
+}
+```
+
+#### Docker Compose configuration
+
+```yaml
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+
+    command: sleep infinity
+    network_mode: service:db
+
+  db:
+    image: mongo:latest
+    restart: unless-stopped
+    volumes:
+      - mongodb-data:/data/db
+
+volumes:
+  mongodb-data:
+```
+
+The `app` service uses `network_mode: service:db`, so your application connects to MongoDB at `localhost:27017`.
+
+**Default connection details:**
+
+| Setting | Value |
+|---|---|
+| Host | `localhost` |
+| Port | `27017` |
+| Auth | None (no root credentials set by default) |
+
+<Note>
+  To enable authentication, uncomment the `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, and `MONGO_INITDB_DATABASE` environment variables in `docker-compose.yml` and set values appropriate for your project.
+</Note>
+
+Apply with the Dev Container CLI:
+
+```bash
+devcontainer templates apply \
+  --template-id ghcr.io/devcontainers/templates/javascript-node-mongo \
+  --workspace-folder .
+```
+
+---
+
+## Choosing a template
+
+| Template | Database | Node.js versions | Networking |
+|---|---|---|---|
+| `javascript-node-postgres` | PostgreSQL | 20, 22, 24 | Bridge network, health check |
+| `javascript-node-mongo` | MongoDB | 20, 22, 24 | `network_mode: service:db` |
+
+<Tip>
+  To expose a database port to your local machine, add the port to `"forwardPorts"` in `devcontainer.json`. For example, add `5432` for PostgreSQL or `27017` for MongoDB.
+</Tip>
